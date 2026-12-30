@@ -291,3 +291,47 @@ Argumentos extras são repassados ao `pytest`. Por exemplo, para rodar só os te
 ```bash
 ./tests/characterization/run.sh -k extraction
 ```
+
+### Script de métrica
+
+O script recebe a pasta `app/helpdesk/` de qualquer checkout e um nome para o resultado. Para reproduzir a medição da `v1-coupled`:
+
+```bash
+git worktree add ../v1 v1-coupled
+./metrics/run.sh ../v1/app/helpdesk v1-coupled
+git worktree remove ../v1
+```
+
+Ele grava `metrics/results/<nome>.csv` e o gráfico `metrics/results/<nome>.svg`, e mostra no terminal quem está na zona de dor. Também roda em um container Python descartável, sem depender do ambiente no ar. O código medido é só lido, nunca executado.
+
+Testes da régua:
+
+```bash
+docker run --rm -v "$PWD/metrics:/metrics:ro" -w /metrics python:3.12-slim python -m unittest test_measure
+```
+
+## Métrica
+
+Cada módulo de `app/helpdesk/` é um componente. `Ca` é quantos componentes dependem dele, `Ce`, de quantos ele depende, `I` é a instabilidade, `A`, a abstração, e `D`, a distância até a Main Sequence. Está na zona de dor quem tem, ao mesmo tempo, `A < 0,5`, `I < 0,5` e `D ≥ 0,5`: é concreto e muita gente depende dele.
+
+### v1-coupled
+
+![Gráfico A × I da v1-coupled](metrics/results/v1-coupled.svg)
+
+| Componente | Ca | Ce | I | A | D | Zona de dor |
+|---|---|---|---|---|---|---|
+| `classification` | 1 | 3 | 0,75 | 0,00 | 0,25 | não |
+| `config` | 6 | 0 | 0,00 | 0,00 | 1,00 | **sim** |
+| `extraction` | 1 | 3 | 0,75 | 0,00 | 0,25 | não |
+| `llm` | 4 | 1 | 0,20 | 0,00 | 0,80 | **sim** |
+| `main` | 0 | 5 | 1,00 | 0,00 | 0,00 | não |
+| `report` | 1 | 4 | 0,80 | 0,00 | 0,20 | não |
+| `schemas` | 5 | 0 | 0,00 | 0,00 | 1,00 | **sim** |
+| `suggestion` | 1 | 3 | 0,75 | 0,00 | 0,25 | não |
+| `tickets` | 1 | 1 | 0,50 | 0,00 | 0,50 | não (no limite) |
+
+Todos os pontos estão no eixo `A = 0`: a aplicação não tem nenhuma abstração, e toda dependência aponta para um detalhe concreto. Três componentes caem na zona de dor:
+
+- **`config`** é importado por seis dos outros oito módulos e reúne chaves, URLs e nomes de modelos. É a causa da dor 4: trocar um modelo passa por ele.
+- **`llm`** é importado pelas quatro features e está preso aos SDKs e aos formatos dos dois providers. É onde estão as causas das dores 2 e 3: chamada sem streaming, sem timeout próprio e sem alternativa quando o provider cai.
+- **`schemas`** só tem os tipos de entrada e saída do contrato HTTP. Muitos dependem dele, mas ele quase não muda, então é candidato a exceção por ser estável por natureza.
