@@ -29,7 +29,12 @@ As chaves virtuais são criadas automaticamente na subida, sem passo manual, par
 - A subida fica mais longa, e a ordem passa a importar: banco, gateway, criação das chaves e só então a aplicação.
 - Se o banco ficar indisponível, o gateway pode deixar de validar chaves. O comportamento exato ainda não foi verificado.
 
-**Em aberto:** versão da imagem, forma de persistir os dados e mecanismo de criação das chaves. Serão definidos na implementação.
+**Definido na implementação:**
+
+- **Imagem:** `postgres:17-alpine`, no serviço `gateway-db`, sem porta exposta no host.
+- **Persistência:** volume nomeado `gateway-db`. `docker compose down` preserva as chaves e o gasto; `docker compose down -v` apaga tudo.
+- **Criação das chaves:** `gateway/create_keys.py` roda dentro do próprio serviço `gateway` a cada subida e cria ou atualiza as chaves. Um serviço extra só para isso foi evitado.
+- **Prontidão:** o healthcheck do `gateway` só passa quando a chave da aplicação já é aceita.
 
 ## Evidência
 
@@ -39,4 +44,8 @@ As chaves virtuais são criadas automaticamente na subida, sem passo manual, par
 2. As chaves continuam válidas depois de `docker compose restart gateway`.
 3. A definição do serviço `app` em `docker compose config` não contém a URL nem a credencial do banco.
 
-**Resultado:** pendente, a preencher quando o gateway estiver no ar.
+**Resultado parcial** (etapa 1 do plano de refatoração):
+
+1. Em uma cópia limpa, com volume vazio, a subida terminou sem erro em 20 s, com as imagens públicas já baixadas. Uma chamada a `ticket-classification` com a chave da aplicação respondeu `200` em seguida. Falta repetir passando por uma feature.
+2. Depois de reiniciar o `gateway`, a chave continuou válida, e o gasto acumulado foi preservado (US$ 0,035554 antes e depois).
+3. Pendente: o serviço `app` ainda recebe o `.env` inteiro, o que só muda na limpeza da `v2-decoupled`.
