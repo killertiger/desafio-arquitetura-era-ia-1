@@ -1,6 +1,6 @@
 # 0004. Definir uma capacidade lógica por feature
 
-- Status: proposta
+- Status: aceita
 - Data: 2026-12-30
 - Nível: solução
 
@@ -49,4 +49,4 @@ Os primários são os mesmos da v1, para a refatoração não mudar estrutura e 
 
 **Como verificar:** trocar o modelo de `ticket-classification` na configuração em `gateway/`, reiniciar só o `gateway`, classificar um ticket e conferir o novo modelo em `/admin/calls`. O serviço `app` não pode ter reiniciado.
 
-**Resultado:** pendente, a preencher na `v2-decoupled`.
+**Resultado na `v2-decoupled`:** com `ticket-classification` apontando para `*claude-fake-large` e só o `gateway` reiniciado, a chamada seguinte apareceu em `/admin/calls` como `anthropic` / `claude-fake-large`, com a mesma resposta. O serviço `app` manteve o mesmo horário de início. A troca foi desfeita.

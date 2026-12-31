@@ -2,7 +2,7 @@
 
 Leva a aplicação de "cada feature chama o SDK de um provider" para "cada feature pede uma capacidade, e o gateway decide o modelo", sem mudar o comportamento externo. As decisões que sustentam o plano estão nos ADRs [0001](adr/0001-politica-de-providers-e-teto-de-gasto.md) a [0005](adr/0005-leitura-da-metrica-de-acoplamento.md).
 
-**Situação:** etapas 1 a 5 executadas. Falta o fechamento (etapa 6).
+**Situação:** concluído. Os seis itens do critério de pronto foram conferidos.
 
 ## Ponto de partida
 
@@ -143,7 +143,10 @@ O D da `classification` deve **piorar** um pouco, de 0,25 para 0,33. Isso é esp
 
 | Data | O que mudou | Por quê (medição ou teste que motivou) |
 |---|---|---|
-| 2026-12-31 | Nada mudou na estrutura-alvo nem na ordem das etapas | No piloto, a suíte passou e a métrica foi igual à prevista em todos os componentes |
+| 2026-12-30 | `config` passou a ser eliminado. O ADR 0005 previa que ele fosse "dividido ou esvaziado" | A medição de um esqueleto da estrutura mostrou que um `config` usado só pelo `main` continuaria na zona de dor (I = 0, D = 1) |
+| 2026-12-31 | A configuração de retries, que o plano só mantinha igual à da v1, passa a ser revista logo depois da tag, junto com o fallback | No piloto, com a OpenAI em `error_500`, as 3 tentativas pelo gateway levaram 4,1 s, contra cerca de 1,3 s na v1. A F1 terá limite de 3 s, então não sobraria tempo para o fallback |
+
+O piloto não mudou a estrutura-alvo nem a ordem das etapas: a métrica medida foi igual à prevista.
 
 ## Handoff para o agente de IA
 
@@ -170,4 +173,5 @@ A refatoração é feita com o Claude Code. O agente propõe; quem aceita ou rej
 | 1. Gateway no compose | Subir `gateway` e Postgres com as quatro capacidades, preços e chave da aplicação criada na subida, sem alterar `app/` | Suíte passou (22 de 22). As quatro capacidades deram a mesma saída que o `gpt-fake-large` chamado direto | Não se aplica: `app/` não mudou | Aceito (commit `16ea9a4`) |
 | 2. Piloto | Criar `ports.LanguageModel` e `adapters.gateway` e migrar só a `classification` | Suíte passou (22 de 22), com uma chamada ao provider por requisição | Igual à prevista | Aceito (commit `45ed86d`) |
 | 4. Escala | Migrar `extraction`, `suggestion` e `report`, uma por vez, e mover `tickets` para `adapters` | Os testes de cada feature passaram após a migração dela, e a suíte passou no fim (22 de 22). Com os providers em `error_500`, as quatro respondem `500` após 3 tentativas. Com o gateway parado, nada chega ao provider | Igual à prevista para os componentes da estrutura-alvo. Restam `llm`, sem dependentes, e `config`, usado só por `llm` | Aceito (commit `4d3441e`) |
-| 5. Limpeza | Remover `llm`, `config`, o SDK `anthropic` e as chaves dos providers do serviço `app` | Suíte passou (22 de 22). O `app` recebe só `GATEWAY_URL` e `GATEWAY_API_KEY`. Com o gateway parado, nada chega ao provider | Igual à prevista em todos os componentes. Só `schemas` está na zona de dor | Aguardando revisão |
+| 5. Limpeza | Remover `llm`, `config`, o SDK `anthropic` e as chaves dos providers do serviço `app` | Suíte passou (22 de 22). O `app` recebe só `GATEWAY_URL` e `GATEWAY_API_KEY`. Com o gateway parado, nada chega ao provider | Igual à prevista em todos os componentes. Só `schemas` está na zona de dor | Aceito (commit `f03b052`) |
+| 6. Fechamento | Medir, conferir o critério de pronto e atualizar README e ADRs | Em um clone limpo, o ambiente subiu sem passo manual e a suíte passou (22 de 22) | `metrics/results/v2-decoupled.csv` | Aguardando revisão |

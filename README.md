@@ -302,6 +302,8 @@ git worktree add ../v1 v1-coupled
 git worktree remove ../v1
 ```
 
+Para a `v2-decoupled`, os mesmos comandos, trocando `v1` por `v2` e `v1-coupled` por `v2-decoupled`.
+
 Ele grava `metrics/results/<nome>.csv` e o gráfico `metrics/results/<nome>.svg`, e mostra no terminal quem está na zona de dor. Também roda em um container Python descartável, sem depender do ambiente no ar. O código medido é só lido, nunca executado.
 
 Testes da régua:
@@ -335,3 +337,28 @@ Todos os pontos estão no eixo `A = 0`: a aplicação não tem nenhuma abstraç�
 - **`config`** é importado por seis dos outros oito módulos e reúne chaves, URLs e nomes de modelos. É a causa da dor 4: trocar um modelo passa por ele.
 - **`llm`** é importado pelas quatro features e está preso aos SDKs e aos formatos dos dois providers. É onde estão as causas das dores 2 e 3: chamada sem streaming, sem timeout próprio e sem alternativa quando o provider cai.
 - **`schemas`** só tem os tipos de entrada e saída do contrato HTTP. Muitos dependem dele, mas ele quase não muda, então é candidato a exceção por ser estável por natureza.
+
+### v2-decoupled
+
+![Gráfico A × I da v2-decoupled](metrics/results/v2-decoupled.svg)
+
+| Componente | Ca | Ce | I | A | D | Zona de dor |
+|---|---|---|---|---|---|---|
+| `adapters.gateway` | 1 | 1 | 0,50 | 0,00 | 0,50 | não (no limite) |
+| `adapters.tickets` | 1 | 1 | 0,50 | 0,00 | 0,50 | não (no limite) |
+| `classification` | 1 | 2 | 0,67 | 0,00 | 0,33 | não |
+| `extraction` | 1 | 2 | 0,67 | 0,00 | 0,33 | não |
+| `main` | 0 | 7 | 1,00 | 0,00 | 0,00 | não |
+| `ports` | 6 | 0 | 0,00 | 1,00 | 0,00 | não |
+| `report` | 1 | 2 | 0,67 | 0,00 | 0,33 | não |
+| `schemas` | 5 | 0 | 0,00 | 0,00 | 1,00 | **sim** (exceção) |
+| `suggestion` | 1 | 2 | 0,67 | 0,00 | 0,33 | não |
+
+O que saiu de onde, e por quê:
+
+- **`llm` deixou de existir.** As features agora dependem de `ports`, que só tem interfaces: é o componente com mais dependentes, mas fica em `D = 0`. A chamada ao modelo foi para `adapters.gateway`, que só o `main` conhece.
+- **`config` deixou de existir.** Modelos, URLs e chaves dos providers foram para a configuração do gateway. Trocar o modelo de uma feature não passa mais por `app/`.
+- **`tickets` virou `adapters.tickets`.** O número não mudou, mas o `report` deixou de depender da leitura de um arquivo.
+- **`schemas` continua na zona de dor** e é a única exceção, justificada no [ADR 0005](docs/adr/0005-leitura-da-metrica-de-acoplamento.md).
+
+Nem todo número melhorou. O `D` das features subiu (de 0,25 para 0,33, e de 0,20 para 0,33 no `report`), porque elas perderam dependências e ficaram mais estáveis. O ganho, que a fórmula não mostra, é não conhecerem mais SDK, provider nem modelo. Os dois adaptadores ficam no limite da zona de dor: são concretos por definição, e só o `main` depende deles.

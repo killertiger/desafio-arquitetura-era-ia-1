@@ -1,6 +1,6 @@
 # 0005. Exigir zona de dor vazia, com schemas como única exceção
 
-- Status: proposta
+- Status: aceita
 - Data: 2026-12-30
 - Nível: software
 
@@ -50,4 +50,6 @@ A métrica indica onde olhar, mas não é o objetivo. Nenhum import ou classe ab
 
 **Como verificar:** medir a `v2-decoupled` e a `main` com o mesmo script e conferir que só `schemas` aparece como zona de dor.
 
-**Resultado:** pendente, a preencher com `metrics/results/v2-decoupled.csv` e `metrics/results/main.csv`.
+**Resultado na `v2-decoupled`:** só `schemas` está na zona de dor (`metrics/results/v2-decoupled.csv`). `config` e `llm` deixaram de existir.
+
+**Resultado na `main`:** pendente, a preencher com `metrics/results/main.csv`.

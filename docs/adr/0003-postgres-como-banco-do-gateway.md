@@ -1,6 +1,6 @@
 # 0003. Adicionar um Postgres usado só pelo gateway
 
-- Status: proposta
+- Status: aceita
 - Data: 2026-12-30
 - Nível: solução
 
@@ -27,7 +27,7 @@ As chaves virtuais são criadas automaticamente na subida, sem passo manual, par
 - Orçamento e limite por chave passam a existir sem código na aplicação.
 - Há mais um serviço para operar, com credencial própria e dados que precisam sobreviver a um reinício do gateway, senão o gasto acumulado se perde.
 - A subida fica mais longa, e a ordem passa a importar: banco, gateway, criação das chaves e só então a aplicação.
-- Se o banco ficar indisponível, o gateway pode deixar de validar chaves. O comportamento exato ainda não foi verificado.
+- Se o banco ficar indisponível, o gateway pode deixar de validar chaves. Com o banco parado por cerca de 15 s, uma chave já em uso continuou aceita. Não foram testados um período mais longo nem a subida do gateway sem banco.
 
 **Definido na implementação:**
 
@@ -44,8 +44,8 @@ As chaves virtuais são criadas automaticamente na subida, sem passo manual, par
 2. As chaves continuam válidas depois de `docker compose restart gateway`.
 3. A definição do serviço `app` em `docker compose config` não contém a URL nem a credencial do banco.
 
-**Resultado parcial** (etapa 1 do plano de refatoração):
+**Resultado na `v2-decoupled`:**
 
-1. Em uma cópia limpa, com volume vazio, a subida terminou sem erro em 20 s, com as imagens públicas já baixadas. Uma chamada a `ticket-classification` com a chave da aplicação respondeu `200` em seguida. Falta repetir passando por uma feature.
+1. Em uma cópia limpa, com volume vazio, a subida terminou sem erro em 23 s, com as imagens públicas já baixadas. Em seguida, uma classificação pela borda respondeu `200`.
 2. Depois de reiniciar o `gateway`, a chave continuou válida, e o gasto acumulado foi preservado (US$ 0,035554 antes e depois).
-3. Pendente: o serviço `app` ainda recebe o `.env` inteiro, o que só muda na limpeza da `v2-decoupled`.
+3. O serviço `app` recebe só `GATEWAY_URL` e `GATEWAY_API_KEY`.

@@ -1,6 +1,6 @@
 # 0002. Colocar o LiteLLM Proxy entre a aplicação e os providers
 
-- Status: proposta
+- Status: aceita
 - Data: 2026-12-30
 - Nível: solução
 
@@ -48,4 +48,11 @@ Opção 1. O LiteLLM Proxy roda como serviço `gateway`, entre `app` e `provider
 3. Com o serviço `gateway` parado, uma chamada a uma feature falha e nada aparece em `/admin/calls`.
 4. A suíte de caracterização passa sem alteração.
 
-**Resultado:** pendente, a preencher na `v2-decoupled`.
+**Resultado na `v2-decoupled`:**
+
+1. O `grep` não retorna nada.
+2. O serviço `app` recebe só `GATEWAY_URL` e `GATEWAY_API_KEY`.
+3. Com o `gateway` parado, as quatro features respondem `500` em menos de 0,1 s, e `/admin/calls` fica vazio.
+4. A suíte passa inteira (22 de 22), sem alteração.
+
+Um custo observado: com o provider em `error_500`, a falha pelo gateway leva de 4 a 5 s com as mesmas 3 tentativas. Os retries serão revistos junto com o fallback.
