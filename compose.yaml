@@ -18,6 +18,8 @@ services:
   app:
     build: ./app
     env_file: .env
+    environment:
+      GATEWAY_URL: http://gateway:4000/v1
     volumes:
       - ./data:/data:ro
     healthcheck:
@@ -26,6 +28,8 @@ services:
       timeout: 3s
       retries: 20
     depends_on:
+      gateway:
+        condition: service_healthy
       provider-fake:
         condition: service_healthy
 

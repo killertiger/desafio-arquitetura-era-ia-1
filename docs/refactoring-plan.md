@@ -2,7 +2,7 @@
 
 Leva a aplicação de "cada feature chama o SDK de um provider" para "cada feature pede uma capacidade, e o gateway decide o modelo", sem mudar o comportamento externo. As decisões que sustentam o plano estão nos ADRs [0001](adr/0001-politica-de-providers-e-teto-de-gasto.md) a [0005](adr/0005-leitura-da-metrica-de-acoplamento.md).
 
-**Situação:** etapa 1 (gateway no compose) concluída. O piloto ainda não foi executado.
+**Situação:** etapas 1 (gateway no compose) e 2 (piloto) executadas. A próxima é a revisão deste plano.
 
 ## Ponto de partida
 
@@ -122,13 +122,22 @@ Cada etapa termina com a suíte passando e um commit próprio.
 
 | Componente | v1: Ca / Ce / I / A / D | Previsto | Medido |
 |---|---|---|---|
-| `classification` | 1 / 3 / 0,75 / 0,00 / 0,25 | 1 / 2 / 0,67 / 0,00 / 0,33 | pendente |
-| `config` | 6 / 0 / 0,00 / 0,00 / 1,00 | 5 / 0 / 0,00 / 0,00 / 1,00 | pendente |
-| `llm` | 4 / 1 / 0,20 / 0,00 / 0,80 | 3 / 1 / 0,25 / 0,00 / 0,75 | pendente |
-| `ports` | não existe | 2 / 0 / 0,00 / 1,00 / 0,00 | pendente |
-| `adapters.gateway` | não existe | 1 / 1 / 0,50 / 0,00 / 0,50 | pendente |
+| `classification` | 1 / 3 / 0,75 / 0,00 / 0,25 | 1 / 2 / 0,67 / 0,00 / 0,33 | 1 / 2 / 0,67 / 0,00 / 0,33 |
+| `config` | 6 / 0 / 0,00 / 0,00 / 1,00 | 5 / 0 / 0,00 / 0,00 / 1,00 | 5 / 0 / 0,00 / 0,00 / 1,00 |
+| `llm` | 4 / 1 / 0,20 / 0,00 / 0,80 | 3 / 1 / 0,25 / 0,00 / 0,75 | 3 / 1 / 0,25 / 0,00 / 0,75 |
+| `ports` | não existe | 2 / 0 / 0,00 / 1,00 / 0,00 | 2 / 0 / 0,00 / 1,00 / 0,00 |
+| `adapters.gateway` | não existe | 1 / 1 / 0,50 / 0,00 / 0,50 | 1 / 1 / 0,50 / 0,00 / 0,50 |
 
 O D da `classification` deve **piorar** um pouco, de 0,25 para 0,33. Isso é esperado: ela perde uma dependência e fica mais estável. O ganho está em deixar de conhecer o SDK e o modelo, o que a fórmula não mostra. `config` e `llm` só saem da zona de dor no fim da escala.
+
+**Resultado:** a medição foi igual à prevista em todos os componentes.
+
+| O que foi conferido | Resultado |
+|---|---|
+| Suíte de caracterização | 22 de 22, sem alteração |
+| Duas requisições à F1 | Duas chamadas em `/admin/calls`, ambas ao `gpt-fake-large` |
+| OpenAI em `error_500` | `500`, como na v1, com 3 tentativas em 4,1 s |
+| Gateway parado | `500`, e nenhuma chamada chega ao provider |
 
 ## Revisões do plano
 
@@ -160,7 +169,7 @@ A refatoração é feita com o Claude Code. O agente propõe; quem aceita ou rej
 
 | Etapa | O que foi pedido | Testes | Métrica | Resultado (aceito, rejeitado, corrigido) |
 |---|---|---|---|---|
-| 1. Gateway no compose | Subir `gateway` e Postgres com as quatro capacidades, preços e chave da aplicação criada na subida, sem alterar `app/` | Suíte passou (22 de 22). As quatro capacidades deram a mesma saída que o `gpt-fake-large` chamado direto | Não se aplica: `app/` não mudou | Aguardando revisão |
-| 2. Piloto | pendente | | | |
+| 1. Gateway no compose | Subir `gateway` e Postgres com as quatro capacidades, preços e chave da aplicação criada na subida, sem alterar `app/` | Suíte passou (22 de 22). As quatro capacidades deram a mesma saída que o `gpt-fake-large` chamado direto | Não se aplica: `app/` não mudou | Aceito (commit `16ea9a4`) |
+| 2. Piloto | Criar `ports.LanguageModel` e `adapters.gateway` e migrar só a `classification` | Suíte passou (22 de 22), com uma chamada ao provider por requisição | Igual à prevista | Aguardando revisão |
 | 4. Escala | pendente | | | |
 | 5. Limpeza | pendente | | | |
