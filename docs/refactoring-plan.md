@@ -2,7 +2,7 @@
 
 Leva a aplicação de "cada feature chama o SDK de um provider" para "cada feature pede uma capacidade, e o gateway decide o modelo", sem mudar o comportamento externo. As decisões que sustentam o plano estão nos ADRs [0001](adr/0001-politica-de-providers-e-teto-de-gasto.md) a [0005](adr/0005-leitura-da-metrica-de-acoplamento.md).
 
-**Situação:** plano inicial. O piloto ainda não foi executado.
+**Situação:** etapa 1 (gateway no compose) concluída. O piloto ainda não foi executado.
 
 ## Ponto de partida
 
@@ -160,7 +160,7 @@ A refatoração é feita com o Claude Code. O agente propõe; quem aceita ou rej
 
 | Etapa | O que foi pedido | Testes | Métrica | Resultado (aceito, rejeitado, corrigido) |
 |---|---|---|---|---|
-| 1. Gateway no compose | pendente | | | |
+| 1. Gateway no compose | Subir `gateway` e Postgres com as quatro capacidades, preços e chave da aplicação criada na subida, sem alterar `app/` | Suíte passou (22 de 22). As quatro capacidades deram a mesma saída que o `gpt-fake-large` chamado direto | Não se aplica: `app/` não mudou | Aguardando revisão |
 | 2. Piloto | pendente | | | |
 | 4. Escala | pendente | | | |
 | 5. Limpeza | pendente | | | |
