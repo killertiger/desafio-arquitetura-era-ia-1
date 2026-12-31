@@ -2,7 +2,7 @@
 
 Leva a aplicação de "cada feature chama o SDK de um provider" para "cada feature pede uma capacidade, e o gateway decide o modelo", sem mudar o comportamento externo. As decisões que sustentam o plano estão nos ADRs [0001](adr/0001-politica-de-providers-e-teto-de-gasto.md) a [0005](adr/0005-leitura-da-metrica-de-acoplamento.md).
 
-**Situação:** etapas 1 a 4 executadas: as quatro features usam o gateway. A próxima é a limpeza (etapa 5).
+**Situação:** etapas 1 a 5 executadas. Falta o fechamento (etapa 6).
 
 ## Ponto de partida
 
@@ -169,5 +169,5 @@ A refatoração é feita com o Claude Code. O agente propõe; quem aceita ou rej
 |---|---|---|---|---|
 | 1. Gateway no compose | Subir `gateway` e Postgres com as quatro capacidades, preços e chave da aplicação criada na subida, sem alterar `app/` | Suíte passou (22 de 22). As quatro capacidades deram a mesma saída que o `gpt-fake-large` chamado direto | Não se aplica: `app/` não mudou | Aceito (commit `16ea9a4`) |
 | 2. Piloto | Criar `ports.LanguageModel` e `adapters.gateway` e migrar só a `classification` | Suíte passou (22 de 22), com uma chamada ao provider por requisição | Igual à prevista | Aceito (commit `45ed86d`) |
-| 4. Escala | Migrar `extraction`, `suggestion` e `report`, uma por vez, e mover `tickets` para `adapters` | Os testes de cada feature passaram após a migração dela, e a suíte passou no fim (22 de 22). Com os providers em `error_500`, as quatro respondem `500` após 3 tentativas. Com o gateway parado, nada chega ao provider | Igual à prevista para os componentes da estrutura-alvo. Restam `llm`, sem dependentes, e `config`, usado só por `llm` | Aguardando revisão |
-| 5. Limpeza | pendente | | | |
+| 4. Escala | Migrar `extraction`, `suggestion` e `report`, uma por vez, e mover `tickets` para `adapters` | Os testes de cada feature passaram após a migração dela, e a suíte passou no fim (22 de 22). Com os providers em `error_500`, as quatro respondem `500` após 3 tentativas. Com o gateway parado, nada chega ao provider | Igual à prevista para os componentes da estrutura-alvo. Restam `llm`, sem dependentes, e `config`, usado só por `llm` | Aceito (commit `4d3441e`) |
+| 5. Limpeza | Remover `llm`, `config`, o SDK `anthropic` e as chaves dos providers do serviço `app` | Suíte passou (22 de 22). O `app` recebe só `GATEWAY_URL` e `GATEWAY_API_KEY`. Com o gateway parado, nada chega ao provider | Igual à prevista em todos os componentes. Só `schemas` está na zona de dor | Aguardando revisão |
