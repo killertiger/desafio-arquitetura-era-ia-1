@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 600" width="820" height="600" font-family="system-ui, sans-serif" font-size="12">
+<rect width="820" height="600" fill="#ffffff"/>
+<text x="80" y="32" font-size="17" font-weight="600" fill="#191919">Acoplamento: v1-coupled</text>
+<circle cx="85" cy="54" r="5" fill="#257de0"/>
+<text x="96" y="58" fill="#666666">componente</text>
+<circle cx="195" cy="54" r="5" fill="#dc3c3d"/>
+<text x="206" y="58" fill="#666666">componente na zona de dor</text>
+<path d="M80.0,310.0 L390.0,520.0 L80.0,520.0 Z" fill="#dc3c3d" fill-opacity="0.09"/>
+<line x1="80.0" y1="100" x2="80.0" y2="520" stroke="#e4e4e4"/>
+<line x1="80" y1="520.0" x2="700" y2="520.0" stroke="#e4e4e4"/>
+<text x="80.0" y="542" text-anchor="middle" fill="#666666">0</text>
+<text x="68" y="524.0" text-anchor="end" fill="#666666">0</text>
+<line x1="235.0" y1="100" x2="235.0" y2="520" stroke="#e4e4e4"/>
+<line x1="80" y1="415.0" x2="700" y2="415.0" stroke="#e4e4e4"/>
+<text x="235.0" y="542" text-anchor="middle" fill="#666666">0.25</text>
+<text x="68" y="419.0" text-anchor="end" fill="#666666">0.25</text>
+<line x1="390.0" y1="100" x2="390.0" y2="520" stroke="#e4e4e4"/>
+<line x1="80" y1="310.0" x2="700" y2="310.0" stroke="#e4e4e4"/>
+<text x="390.0" y="542" text-anchor="middle" fill="#666666">0.5</text>
+<text x="68" y="314.0" text-anchor="end" fill="#666666">0.5</text>
+<line x1="545.0" y1="100" x2="545.0" y2="520" stroke="#e4e4e4"/>
+<line x1="80" y1="205.0" x2="700" y2="205.0" stroke="#e4e4e4"/>
+<text x="545.0" y="542" text-anchor="middle" fill="#666666">0.75</text>
+<text x="68" y="209.0" text-anchor="end" fill="#666666">0.75</text>
+<line x1="700.0" y1="100" x2="700.0" y2="520" stroke="#e4e4e4"/>
+<line x1="80" y1="100.0" x2="700" y2="100.0" stroke="#e4e4e4"/>
+<text x="700.0" y="542" text-anchor="middle" fill="#666666">1</text>
+<text x="68" y="104.0" text-anchor="end" fill="#666666">1</text>
+<text x="390.0" y="570" text-anchor="middle" fill="#666666">I (instabilidade)</text>
+<text transform="translate(30,310.0) rotate(-90)" text-anchor="middle" fill="#666666">A (abstração)</text>
+<line x1="80.0" y1="100.0" x2="700.0" y2="520.0" stroke="#666666" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="276.0" y="218.0" fill="#666666">Main Sequence (A + I = 1)</text>
+<text x="90.0" y="394.0" fill="#666666">zona de dor</text>
+<circle cx="545.0" cy="520.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>classification: Ca=1 Ce=3 I=0.75 A=0.00 D=0.25
+extraction: Ca=1 Ce=3 I=0.75 A=0.00 D=0.25
+suggestion: Ca=1 Ce=3 I=0.75 A=0.00 D=0.25</title></circle>
+<circle cx="80.0" cy="520.0" r="6" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"><title>config: Ca=6 Ce=0 I=0.00 A=0.00 D=1.00
+schemas: Ca=5 Ce=0 I=0.00 A=0.00 D=1.00</title></circle>
+<circle cx="204.0" cy="520.0" r="6" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"><title>llm: Ca=4 Ce=1 I=0.20 A=0.00 D=0.80</title></circle>
+<circle cx="700.0" cy="520.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>main: Ca=0 Ce=5 I=1.00 A=0.00 D=0.00</title></circle>
+<circle cx="576.0" cy="520.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>report: Ca=1 Ce=4 I=0.80 A=0.00 D=0.20</title></circle>
+<circle cx="390.0" cy="520.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>tickets: Ca=1 Ce=1 I=0.50 A=0.00 D=0.50</title></circle>
+<text x="86.0" y="489.0" text-anchor="start" fill="#191919">config</text>
+<text x="86.0" y="504.0" text-anchor="start" fill="#191919">schemas</text>
+<text x="210.0" y="504.0" text-anchor="start" fill="#191919">llm</text>
+<text x="396.0" y="504.0" text-anchor="start" fill="#191919">tickets</text>
+<text x="539.0" y="474.0" text-anchor="end" fill="#191919">classification</text>
+<text x="539.0" y="489.0" text-anchor="end" fill="#191919">extraction</text>
+<text x="539.0" y="504.0" text-anchor="end" fill="#191919">suggestion</text>
+<text x="582.0" y="504.0" text-anchor="start" fill="#191919">report</text>
+<text x="706.0" y="504.0" text-anchor="start" fill="#191919">main</text>
+</svg>
